@@ -1,3 +1,4 @@
+const { flushSync } = require("react-dom");
 const { createChromeMock } = require("../mocks/chrome");
 
 global.chrome = createChromeMock();
@@ -49,12 +50,13 @@ describe("Popup - Start Timer behavior", () => {
 
         tabSettings.click();
         defaultActionSelect.value = "notifyOnly";
-        defaultActionSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        flushSync(() => {
+            defaultActionSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        });
 
-        expect(chrome.storage.sync.set).toHaveBeenCalledWith(
-            { defaultCompletionAction: "notifyOnly" },
-            undefined
-        );
+        expect(chrome.storage.sync.set).toHaveBeenCalledWith({
+            defaultCompletionAction: "notifyOnly"
+        });
 
         hoursInput.value = "1";
         startTimerBtn.click();
@@ -73,7 +75,7 @@ describe("Popup - Start Timer behavior", () => {
         hoursInput.value = "0";
         minutesInput.value = "0";
         secondsInput.value = "0";
-        startTimerBtn.click();
+        flushSync(() => startTimerBtn.click());
 
         expect(getStartTimerCall()).toBeUndefined();
         const inputError = document.getElementById("timerInputError");
@@ -105,11 +107,11 @@ describe("Popup - Start Timer behavior", () => {
         const startTimerBtn = document.getElementById("startTimerBtn");
 
         hoursInput.value = "0";
-        startTimerBtn.click();
+        flushSync(() => startTimerBtn.click());
         expect(document.getElementById("timerInputError")).not.toBeNull();
 
         hoursInput.value = "1";
-        startTimerBtn.click();
+        flushSync(() => startTimerBtn.click());
         expect(document.getElementById("timerInputError")).toBeNull();
     });
 
