@@ -70,18 +70,6 @@ function normalizeCompletionAction(action) {
     return COMPLETION_ACTION_CLOSE_TAB;
 }
 
-function ensureNotificationsEnabled(callback) {
-    chrome.storage.sync.get("notificationsEnabled", (data) => {
-        if (data.notificationsEnabled === false) {
-            chrome.storage.sync.set({ notificationsEnabled: true }, () => {
-                if (callback) callback();
-            });
-            return;
-        }
-        if (callback) callback();
-    });
-}
-
 function createNotification(title, message) {
     chrome.notifications.create({
         type: "basic",
@@ -266,21 +254,11 @@ function setTimerCompletionAction(timerId, completionAction, callback) {
             return;
         }
 
-        const nextAction = normalizeCompletionAction(completionAction);
-        timerObj.completionAction = nextAction;
-
-        const persistAction = () => {
-            chrome.storage.local.set({ [key]: timerObj }, () => {
-                scheduleWarning(timerObj);
-                if (callback) callback(null, timerObj);
-            });
-        };
-
-        if (nextAction === COMPLETION_ACTION_NOTIFY_ONLY) {
-            ensureNotificationsEnabled(persistAction);
-            return;
-        }
-        persistAction();
+        timerObj.completionAction = normalizeCompletionAction(completionAction);
+        chrome.storage.local.set({ [key]: timerObj }, () => {
+            scheduleWarning(timerObj);
+            if (callback) callback(null, timerObj);
+        });
     });
 }
 
@@ -289,12 +267,6 @@ function setTimerCompletionAction(timerId, completionAction, callback) {
 function showNotification(title, message) {
     chrome.storage.sync.get("notificationsEnabled", (data) => {
         if (data.notificationsEnabled === false) return;
-        createNotification(title, message);
-    });
-}
-
-function showNotificationEnsuringEnabled(title, message) {
-    ensureNotificationsEnabled(() => {
         createNotification(title, message);
     });
 }

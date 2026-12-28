@@ -479,6 +479,11 @@ button:hover {
     transition: transform 0.25s ease;
 }
 
+.toggle-switch input:focus-visible + .toggle-slider {
+    outline: 2px solid var(--text-color);
+    outline-offset: 2px;
+}
+
 .toggle-switch input:checked + .toggle-slider {
     background-color: var(--button-bg);
 }

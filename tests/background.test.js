@@ -452,44 +452,42 @@ describe("runtime message actions", () => {
         jest.clearAllMocks();
     });
 
-    test("should update timer completion action through setTimerCompletionAction message", () => {
+    test.each(["notifyOnly", "closeTab"])("changing a timer to %s preserves global settings", (action) => {
         const timerId = "1";
         const key = "timer_" + timerId;
         const timerObj = {
             timerId,
             tabId: 123,
             tabTitle: "Test Tab",
-            completionAction: "closeTab"
+            completionAction: action === "notifyOnly" ? "closeTab" : "notifyOnly",
+            targetTime: Date.now() + 120_000
         };
         chrome.storage.local.get.mockImplementation((getKey, callback) => {
             callback({ [getKey]: timerObj });
         });
         chrome.storage.sync.get.mockImplementation((storageKey, callback) => {
-            callback({ notificationsEnabled: false });
+            callback({ notificationsEnabled: false, warnBeforeClose: true });
         });
 
         const sendResponse = jest.fn();
         const returned = runtimeMessageListener(
-            { action: "setTimerCompletionAction", timerId, completionAction: "notifyOnly" },
+            { action: "setTimerCompletionAction", timerId, completionAction: action },
             {},
             sendResponse
         );
 
         expect(returned).toBe(true);
-        expect(chrome.storage.sync.set).toHaveBeenCalledWith(
-            { notificationsEnabled: true },
-            expect.any(Function)
-        );
+        expect(chrome.storage.sync.set).not.toHaveBeenCalled();
         expect(chrome.storage.local.set).toHaveBeenCalledWith(
             expect.objectContaining({
-                [key]: expect.objectContaining({ completionAction: "notifyOnly" })
+                [key]: expect.objectContaining({ completionAction: action })
             }),
             expect.any(Function)
         );
         expect(sendResponse).toHaveBeenCalledWith(
             expect.objectContaining({
                 status: "Timer 1 action set",
-                timer: expect.objectContaining({ completionAction: "notifyOnly" })
+                timer: expect.objectContaining({ completionAction: action })
             })
         );
     });
