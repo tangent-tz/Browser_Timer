@@ -1,0 +1,360 @@
+{
+  "extensionName": {
+    "message": "Auto Tab Timer – Minuteur d’onglets et fermeture automatique",
+    "description": "Name of the extension"
+  },
+  "extensionDescription": {
+    "message": "Ferme automatiquement les onglets après une durée définie grâce à un compte à rebours simple.",
+    "description": "Description of the extension"
+  },
+  "extensionTitle": {
+    "message": "Auto Tab Timer",
+    "description": "Title displayed in popup header"
+  },
+  "tabTimer": {
+    "message": "Minuteur",
+    "description": "Timer tab label"
+  },
+  "tabSettings": {
+    "message": "Paramètres",
+    "description": "Settings tab label"
+  },
+  "hoursLabel": {
+    "message": "Heures",
+    "description": "Hours input label"
+  },
+  "minutesLabel": {
+    "message": "Minutes",
+    "description": "Minutes input label"
+  },
+  "secondsLabel": {
+    "message": "Secondes",
+    "description": "Seconds input label"
+  },
+  "startTimerButton": {
+    "message": "Démarrer le minuteur",
+    "description": "Start timer button text"
+  },
+  "completionActionLabel": {
+    "message": "Action par défaut à la fin",
+    "description": "Label for the default completion action setting in Settings"
+  },
+  "actionCloseTab": {
+    "message": "Fermer l’onglet",
+    "description": "Completion action option to close the tab"
+  },
+  "actionNotifyOnly": {
+    "message": "Envoyer une notification uniquement",
+    "description": "Completion action option to send notification only"
+  },
+  "timerActionLabel": {
+    "message": "Action",
+    "description": "Label for timer card completion action selector"
+  },
+  "enableNotifications": {
+    "message": "Envoyer une notification à la fin",
+    "description": "Toggle: show a notification when action completes"
+  },
+  "statusLabel": {
+    "message": "Statut :",
+    "description": "Status label in timer card"
+  },
+  "statusRunning": {
+    "message": "En cours",
+    "description": "Timer status when running"
+  },
+  "statusPaused": {
+    "message": "En pause",
+    "description": "Timer status when paused"
+  },
+  "remainingLabel": {
+    "message": "Temps restant :",
+    "description": "Remaining time label"
+  },
+  "pauseButton": {
+    "message": "Mettre en pause",
+    "description": "Pause button text"
+  },
+  "resumeButton": {
+    "message": "Reprendre",
+    "description": "Resume button text"
+  },
+  "resetButton": {
+    "message": "Réinitialiser",
+    "description": "Reset button text"
+  },
+  "cancelButton": {
+    "message": "Annuler",
+    "description": "Cancel button text"
+  },
+  "notificationTitle": {
+    "message": "Minuteur terminé",
+    "description": "Notification title when timer completes"
+  },
+  "notificationMessage": {
+    "message": "Le minuteur pour \"$tabTitle$\" est terminé.",
+    "description": "Notification message when timer completes",
+    "placeholders": {
+      "tabTitle": {
+        "content": "$1",
+        "example": "YouTube - Video Title"
+      }
+    }
+  },
+  "timerAltIcon": {
+    "message": "Icône du minuteur",
+    "description": "Alt text for timer icon"
+  },
+  "settingsAltIcon": {
+    "message": "Icône des paramètres",
+    "description": "Alt text for settings icon"
+  },
+  "tabAltIcon": {
+    "message": "Icône de l’onglet",
+    "description": "Alt text for tab favicon"
+  },
+  "timersCount_one": {
+    "message": "$count$ minuteur actif",
+    "description": "Singular form for timer count",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "timersCount_other": {
+    "message": "$count$ minuteurs actifs",
+    "description": "Plural form for timer count",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "badgeHours": {
+    "message": "$h$:$m$",
+    "description": "Badge text format for hours and minutes (max 4 chars)",
+    "placeholders": {
+      "h": {
+        "content": "$1",
+        "example": "01"
+      },
+      "m": {
+        "content": "$2",
+        "example": "30"
+      }
+    }
+  },
+  "badgeMinutes": {
+    "message": "$m$:$s$",
+    "description": "Badge text format for minutes and seconds (max 4 chars)",
+    "placeholders": {
+      "m": {
+        "content": "$1",
+        "example": "05"
+      },
+      "s": {
+        "content": "$2",
+        "example": "30"
+      }
+    }
+  },
+  "timerInputError": {
+    "message": "Saisissez une durée supérieure à 00:00:00.",
+    "description": "Validation message shown when timer input is zero or invalid"
+  },
+  "notifyOnlyHint": {
+    "message": "\"Me notifier uniquement\" envoie toujours une notification à la fin du minuteur. Cette option ignore l'interrupteur ci-dessus et laisse l'onglet ouvert.",
+    "description": "Hint shown in settings when default action is notify-only"
+  },
+  "onboardingInstallTitle": {
+    "message": "Bienvenue sur Auto Tab Timer",
+    "description": "Heading shown on first install onboarding page"
+  },
+  "onboardingInstallSubtitle": {
+    "message": "Définissez des minuteurs sur les onglets actifs, puis laissez Auto Tab Timer gérer la fermeture.",
+    "description": "Subtitle shown on first install onboarding page"
+  },
+  "onboardingUpdateTitle": {
+    "message": "Nouveautés de la version 1.3.0",
+    "description": "Heading shown on update page for version 1.3.0"
+  },
+  "onboardingUpdateSubtitle": {
+    "message": "La version 1.3.0 ameliore la saisie du minuteur, clarifie les actions de fin et ajoute de nouvelles pages d'accueil/mise a jour.",
+    "description": "Subtitle shown on update page for version 1.3.0"
+  },
+  "whatsNew130Heading": {
+    "message": "Points clés de la version 1.3.0",
+    "description": "Section heading for version 1.3.0 highlights"
+  },
+  "whatsNew130Item1": {
+    "message": "La gestion de la saisie du minuteur a ete ajustee pour un demarrage plus previsible.",
+    "description": "First 1.3.0 highlight"
+  },
+  "whatsNew130Item2": {
+    "message": "Un demarrage avec 00:00:00 affiche maintenant une erreur de validation localisee en ligne.",
+    "description": "Second 1.3.0 highlight"
+  },
+  "whatsNew130Item3": {
+    "message": "\"Me notifier uniquement\" envoie toujours une notification et ne ferme pas l'onglet, quel que soit l'etat du bouton de notification.",
+    "description": "Third 1.3.0 highlight"
+  },
+  "whatsNew130Item4": {
+    "message": "La page d'accueil a l'installation et la page de mise a jour unique pour 1.3.0 sont desormais disponibles.",
+    "description": "Fourth 1.3.0 highlight"
+  },
+  "whatsNew130Item5": {
+    "message": "Les champs heures/minutes/secondes prennent maintenant en charge l'ajustement avec la molette apres clic dans le champ.",
+    "description": "Fifth 1.3.0 highlight"
+  },
+  "promoSectionTitle": {
+    "message": "Autres extensions de ce développeur",
+    "description": "Heading for promoted extensions section"
+  },
+  "promoSectionSubtitle": {
+    "message": "Découvrez d'autres outils proposés par le même développeur.",
+    "description": "Subtitle for promoted extensions section"
+  },
+  "promoOpenChromeStore": {
+    "message": "Ouvrir dans le Chrome Web Store",
+    "description": "Link label to open promoted extension in Chrome Web Store"
+  },
+  "promoOpenEdgeStore": {
+    "message": "Ouvrir dans les modules Edge",
+    "description": "Link label to open promoted extension in Edge Add-ons"
+  },
+  "promoDeveloperProfileLink": {
+    "message": "Voir toutes les extensions",
+    "description": "Fallback link to developer profile"
+  },
+  "promoUnavailableFallback": {
+    "message": "Les cartes de recommandation sont indisponibles pour le moment.",
+    "description": "Fallback text when promoted extensions config cannot be loaded"
+  },
+  "promoExt1Title": {
+    "message": "SortIt - Organisateur automatique de telechargements",
+    "description": "Placeholder title for first promoted extension"
+  },
+  "promoExt1Description": {
+    "message": "Trie automatiquement les fichiers telecharges dans des dossiers pour garder vos Telechargements propres.",
+    "description": "Placeholder description for first promoted extension"
+  },
+  "installGuideHeading": {
+    "message": "Démarrage rapide pour une première installation",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideIntro": {
+    "message": "Suivez ces étapes pour configurer votre premier minuteur et comprendre les commandes principales.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideStep1": {
+    "message": "Épinglez Auto Tab Timer à votre barre d’outils pour l’avoir toujours à portée de clic.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideStep2": {
+    "message": "Ouvrez l’onglet que vous voulez gérer, puis ouvrez la fenêtre contextuelle de l’extension.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideStep3": {
+    "message": "Saisissez les heures, les minutes et les secondes, puis cliquez sur Démarrer le minuteur.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideStep4": {
+    "message": "Choisissez l’action à la fin : Fermer l’onglet ou Me notifier uniquement.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideStep5": {
+    "message": "Utilisez Mettre en pause, Reprendre, Réinitialiser ou Annuler depuis la carte du minuteur actif selon vos besoins.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideStep6": {
+    "message": "Ouvrez les Paramètres pour choisir l’action de fin par défaut et le comportement des notifications.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideTipsHeading": {
+    "message": "Conseils pratiques",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideTip1": {
+    "message": "00:00:00 est invalide. L’extension affiche une erreur en ligne et empêche le démarrage.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideTip2": {
+    "message": "Utilisez des nombres entiers pour les heures, les minutes et les secondes au demarrage.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideTip3": {
+    "message": "Me notifier uniquement envoie toujours une notification et laisse l’onglet ouvert.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideTip4": {
+    "message": "L’action Fermer l’onglet peut envoyer des notifications selon votre interrupteur de notification.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuidePrivacy": {
+    "message": "Aucun compte n’est requis. Les paramètres et l’état du minuteur sont stockés dans l’espace de stockage de l’extension du navigateur.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "updateGuideHeading": {
+    "message": "Comment utiliser les nouveautes de la version 1.3.0",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideIntro": {
+    "message": "Ce guide rapide explique comment appliquer les changements 1.3.0 dans votre usage quotidien.",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideStep1": {
+    "message": "Saisissez la duree du minuteur comme d'habitude, puis demarrez le minuteur.",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideStep2": {
+    "message": "Si le total vaut 00:00:00, une erreur en ligne apparait maintenant. Entrez une duree valide puis redemarrez.",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideStep3": {
+    "message": "Definissez l'action de fin sur chaque minuterie ou configurez une action par defaut dans Parametres.",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideStep4": {
+    "message": "Utilisez Me notifier uniquement si vous voulez un rappel sans fermer l'onglet.",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideStep5": {
+    "message": "Utilisez Fermer l'onglet si vous voulez un nettoyage automatique a la fin du compte a rebours.",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideStep6": {
+    "message": "Pause, Reprendre, Reinitialiser et Annuler fonctionnent comme avant sur les minuteurs actifs.",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideTipsHeading": {
+    "message": "Conseils de mise a jour",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideTip1": {
+    "message": "Me notifier uniquement envoie toujours une notification et ne ferme jamais l'onglet.",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideTip2": {
+    "message": "Fermer l'onglet respecte toujours votre interrupteur de notifications.",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideTip3": {
+    "message": "Aucune migration de donnees n'est necessaire pour 1.3.0.",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideTip4": {
+    "message": "Si vous testez avec ?locale=xx, l'override ne s'applique qu'aux pages onboarding.",
+    "description": "Update onboarding guide content"
+  },
+  "settingsViewGettingStarted": {
+    "message": "Premiers pas",
+    "description": "Settings page link to the first-time install onboarding page"
+  },
+  "settingsViewWhatsNew": {
+    "message": "Nouveautes dans la 1.3.0",
+    "description": "Settings page link to the What's New update page"
+  }
+}

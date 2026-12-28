@@ -6,47 +6,7 @@
     <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-<div class="container">
-    <h1>Auto Tab Timer</h1>
-    <div class="tabs">
-        <button id="tabTimer" class="tab active">
-            <img src="icons/timer.svg" alt="Timer Icon" class="tab-icon" />
-            <span>Timer</span>
-        </button>
-        <button id="tabSettings" class="tab">
-            <img src="icons/settings.svg" alt="Settings Icon" class="tab-icon" />
-            <span>Settings</span>
-        </button>
-    </div>
-    <!-- Timer Section (Default) -->
-    <div id="timerSection" class="tab-content active">
-        <div class="input-group">
-            <div class="input-field">
-                <label for="hoursInput">Hours</label>
-                <input type="number" id="hoursInput" value="0" min="0">
-            </div>
-            <div class="input-field">
-                <label for="minutesInput">Minutes</label>
-                <input type="number" id="minutesInput" value="0" min="0">
-            </div>
-            <div class="input-field">
-                <label for="secondsInput">Seconds</label>
-                <input type="number" id="secondsInput" value="0" min="0">
-            </div>
-        </div>
-        <button id="startTimerBtn">Start Timer</button>
-        <div id="timersList"></div>
-    </div>
-    <!-- Settings Section -->
-    <div id="settingsSection" class="tab-content">
-        <div class="settings-item">
-            <label>
-                <input type="checkbox" id="notificationsToggle" checked>
-                Enable Notifications
-            </label>
-        </div>
-    </div>
-</div>
+<div id="root"></div>
 <script src="popup.js"></script>
 </body>
 </html>

@@ -129,7 +129,7 @@ h1 {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
     width: 100%;
 }
 
@@ -157,6 +157,35 @@ h1 {
     text-indent: 9px;
 }
 
+.start-action-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.start-action-row label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    opacity: 0.9;
+}
+
+.completion-action-select,
+.timer-action-select {
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background-color: var(--input-bg);
+    color: var(--text-color);
+    font-size: 0.78rem;
+    line-height: 1.2;
+    padding: 3px 6px;
+}
+
+.completion-action-select {
+    width: 144px;
+}
+
 /* Button Styles */
 button {
     background: var(--button-bg);
@@ -171,6 +200,14 @@ button {
 
 button:hover {
     background: var(--button-bg-hover);
+}
+
+.input-error-message {
+    margin-top: 4px;
+    margin-bottom: 6px;
+    font-size: 0.75rem;
+    color: #d64545;
+    text-align: left;
 }
 
 /* Timer Card */
@@ -204,6 +241,7 @@ button:hover {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    min-width: 0;
 }
 
 .timer-status-row {
@@ -275,6 +313,19 @@ button:hover {
     margin-bottom: 3px;
 }
 
+.timer-action-select {
+    flex-shrink: 0;
+    width: auto;
+    max-width: 100px;
+    font-size: 0.72rem;
+    padding: 2px 4px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background-color: var(--input-bg);
+    color: var(--text-color);
+    cursor: pointer;
+}
+
 .remaining-label {
     font-weight: 500;
     margin-right: 4px;
@@ -308,4 +359,130 @@ button:hover {
 
 .timer-controls button:hover {
     background: var(--button-bg-hover);
+}
+
+/* Settings Items */
+.settings-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 4px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.85rem;
+}
+
+.settings-item:last-child {
+    border-bottom: none;
+}
+
+.settings-action-row {
+    justify-content: space-between;
+}
+
+.settings-action-row label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    opacity: 0.9;
+}
+
+.settings-toggle-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    opacity: 0.9;
+}
+
+/* Notify-only hint */
+.notify-hint {
+    font-size: 0.72rem;
+    color: var(--button-bg);
+    opacity: 0.85;
+    margin: -2px 0 4px 0;
+    text-align: right;
+}
+
+.settings-notify-hint {
+    text-align: center;
+    margin: 2px 0 0 0;
+}
+
+/* Settings info box */
+.settings-info-box {
+    margin-top: 8px;
+    padding: 7px 10px;
+    border-radius: 4px;
+    background-color: var(--input-bg);
+    border: 1px solid var(--border-color);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--text-color);
+    opacity: 0.8;
+    text-align: left;
+}
+
+/* Settings link rows */
+.settings-link-row {
+    justify-content: space-between;
+    cursor: default;
+}
+
+.settings-open-btn {
+    background: none;
+    border: none;
+    padding: 0 2px;
+    margin: 0;
+    color: var(--button-bg);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.settings-open-btn:hover {
+    background: none;
+    color: var(--button-bg-hover);
+}
+
+/* Toggle Switch */
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 36px;
+    height: 20px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+}
+
+.toggle-slider {
+    position: absolute;
+    inset: 0;
+    background-color: var(--border-color);
+    border-radius: 20px;
+    transition: background-color 0.25s ease;
+}
+
+.toggle-slider::before {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    left: 3px;
+    top: 3px;
+    background-color: #fff;
+    border-radius: 50%;
+    transition: transform 0.25s ease;
+}
+
+.toggle-switch input:checked + .toggle-slider {
+    background-color: var(--button-bg);
+}
+
+.toggle-switch input:checked + .toggle-slider::before {
+    transform: translateX(16px);
 }

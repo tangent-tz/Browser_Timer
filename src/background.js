@@ -2,9 +2,97 @@ function getTimerKey(timerId) {
     return "timer_" + timerId;
 }
 
-function startTimer(timerId, tabId, tabTitle, duration, tabFavicon) {
+const COMPLETION_ACTION_CLOSE_TAB = "closeTab";
+const COMPLETION_ACTION_NOTIFY_ONLY = "notifyOnly";
+const WHATS_NEW_VERSION = "1.3.0";
+const ONBOARDING_PAGE_PATH = "onboarding.html";
+
+function parseSemver(version) {
+    if (typeof version !== "string") {
+        return null;
+    }
+    const match = version.trim().match(/^(\d+)\.(\d+)\.(\d+)(?:\.\d+)?$/);
+    if (!match) {
+        return null;
+    }
+    return {
+        major: Number(match[1]),
+        minor: Number(match[2]),
+        patch: Number(match[3])
+    };
+}
+
+function isVersionLessThan(versionA, versionB) {
+    const a = parseSemver(versionA);
+    const b = parseSemver(versionB);
+    if (!a || !b) {
+        return false;
+    }
+    if (a.major !== b.major) {
+        return a.major < b.major;
+    }
+    if (a.minor !== b.minor) {
+        return a.minor < b.minor;
+    }
+    return a.patch < b.patch;
+}
+
+function openOnboardingPage(mode, previousVersion, currentVersion) {
+    const params = new URLSearchParams();
+    const normalizedMode = mode === "update" ? "update" : "install";
+    params.set("mode", normalizedMode);
+
+    if (normalizedMode === "update") {
+        if (previousVersion) {
+            params.set("from", previousVersion);
+        }
+        if (currentVersion) {
+            params.set("to", currentVersion);
+        }
+    }
+
+    const onboardingBaseUrl = chrome.runtime && typeof chrome.runtime.getURL === "function"
+        ? chrome.runtime.getURL(ONBOARDING_PAGE_PATH)
+        : ONBOARDING_PAGE_PATH;
+
+    chrome.tabs.create({
+        url: `${onboardingBaseUrl}?${params.toString()}`,
+        active: true
+    });
+}
+
+function normalizeCompletionAction(action) {
+    if (action === COMPLETION_ACTION_NOTIFY_ONLY) {
+        return COMPLETION_ACTION_NOTIFY_ONLY;
+    }
+    return COMPLETION_ACTION_CLOSE_TAB;
+}
+
+function ensureNotificationsEnabled(callback) {
+    chrome.storage.sync.get("notificationsEnabled", (data) => {
+        if (data.notificationsEnabled === false) {
+            chrome.storage.sync.set({ notificationsEnabled: true }, () => {
+                if (callback) callback();
+            });
+            return;
+        }
+        if (callback) callback();
+    });
+}
+
+function createNotification(title, message) {
+    chrome.notifications.create({
+        type: "basic",
+        iconUrl: "icons/icon48.png",
+        title: title,
+        message: message
+    });
+}
+
+function startTimer(timerId, tabId, tabTitle, duration, tabFavicon, completionAction) {
     const startTime = Date.now();
     const targetTime = startTime + duration * 1000;
+    const normalizedAction = normalizeCompletionAction(completionAction);
     const timerObj = {
         timerId,
         tabId,
@@ -13,8 +101,12 @@ function startTimer(timerId, tabId, tabTitle, duration, tabFavicon) {
         originalDuration: duration,
         startTime,
         targetTime,
-        paused: false
+        paused: false,
+        completionAction: normalizedAction
     };
+
+    // notifyOnly timers always fire a notification — no need to modify the toggle
+
     const key = getTimerKey(timerId);
     chrome.storage.local.set({ [key]: timerObj }, () => {
         console.log("Timer started and saved:", timerObj);
@@ -119,19 +211,72 @@ function cancelTimer(timerId, callback) {
     });
 }
 
+function setTimerCompletionAction(timerId, completionAction, callback) {
+    const key = getTimerKey(timerId);
+    chrome.storage.local.get(key, (result) => {
+        const timerObj = result[key];
+        if (!timerObj) {
+            if (callback) callback("Timer not found");
+            return;
+        }
+
+        const nextAction = normalizeCompletionAction(completionAction);
+        timerObj.completionAction = nextAction;
+
+        const persistAction = () => {
+            chrome.storage.local.set({ [key]: timerObj }, () => {
+                if (callback) callback(null, timerObj);
+            });
+        };
+
+        if (nextAction === COMPLETION_ACTION_NOTIFY_ONLY) {
+            ensureNotificationsEnabled(persistAction);
+            return;
+        }
+        persistAction();
+    });
+}
+
 // Show a notification with the given title and message.
 
 function showNotification(title, message) {
     chrome.storage.sync.get("notificationsEnabled", (data) => {
         if (data.notificationsEnabled === false) return;
-        chrome.notifications.create({
-            type: "basic",
-            iconUrl: "icons/icon48.png",
-            title: title,
-            message: message
-        });
+        createNotification(title, message);
     });
 }
+
+function showNotificationEnsuringEnabled(title, message) {
+    ensureNotificationsEnabled(() => {
+        createNotification(title, message);
+    });
+}
+
+chrome.runtime.onInstalled.addListener((details) => {
+    if (!details || !details.reason) {
+        return;
+    }
+
+    if (details.reason === "install") {
+        openOnboardingPage("install");
+        return;
+    }
+
+    if (details.reason !== "update") {
+        return;
+    }
+
+    const currentVersion = chrome.runtime.getManifest().version;
+    const previousVersion = details.previousVersion;
+
+    if (
+        currentVersion === WHATS_NEW_VERSION
+        && parseSemver(previousVersion)
+        && isVersionLessThan(previousVersion, WHATS_NEW_VERSION)
+    ) {
+        openOnboardingPage("update", previousVersion, currentVersion);
+    }
+});
 
 
 // When an alarm fires, check the timer state and either expire or reschedule.
@@ -152,15 +297,27 @@ chrome.alarms.onAlarm.addListener((alarm) => {
         const remaining = Math.floor((timerObj.targetTime - Date.now()) / 1000);
         console.log(`Timer ${timerId}: remaining ${remaining} seconds`);
         if (remaining <= 0) {
-            showNotification("Timer Finished", `Timer on "${timerObj.tabTitle}" completed.`);
-            // Timer expired: close the tab.
-            chrome.tabs.remove(timerObj.tabId, () => {
-                if (chrome.runtime.lastError) {
-                    console.error(`Error closing tab ${timerObj.tabId}:`, chrome.runtime.lastError.message);
-                } else {
-                    console.log(`Tab ${timerObj.tabId} closed.`);
-                }
-            });
+            const completionAction = normalizeCompletionAction(timerObj.completionAction);
+            // Get localized notification strings
+            const notifTitle = chrome.i18n.getMessage("notificationTitle");
+            const notifMessage = chrome.i18n.getMessage("notificationMessage", [timerObj.tabTitle]);
+
+            if (completionAction === COMPLETION_ACTION_NOTIFY_ONLY) {
+                // Always notify regardless of the toggle — this action IS the notification
+                createNotification(notifTitle, notifMessage);
+            } else {
+                // Close tab: notify only if the toggle is on
+                showNotification(notifTitle, notifMessage);
+                // Timer expired: close the tab.
+                chrome.tabs.remove(timerObj.tabId, () => {
+                    if (chrome.runtime.lastError) {
+                        console.error(`Error closing tab ${timerObj.tabId}:`, chrome.runtime.lastError.message);
+                    } else {
+                        console.log(`Tab ${timerObj.tabId} closed.`);
+                    }
+                });
+            }
+
             chrome.storage.local.remove(key, () => {
                 console.log(`Timer ${timerId} removed after expiration`);
             });
@@ -204,7 +361,14 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                 } else {
                     // No active timer found for this tab: start a new one.
                     const timerId = Date.now().toString();
-                    startTimer(timerId, tabId, tabTitle, request.duration, tabFavicon);
+                    startTimer(
+                        timerId,
+                        tabId,
+                        tabTitle,
+                        request.duration,
+                        tabFavicon,
+                        request.completionAction
+                    );
                     sendResponse({ status: "Timer started", timerId });
                 }
             });
@@ -228,6 +392,18 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     } else if (request.action === "cancelTimer") {
         cancelTimer(request.timerId, () => {
             sendResponse({ status: `Timer ${request.timerId} canceled` });
+        });
+        return true;
+    } else if (request.action === "setTimerCompletionAction") {
+        setTimerCompletionAction(request.timerId, request.completionAction, (error, timerObj) => {
+            if (error) {
+                sendResponse({ status: error });
+                return;
+            }
+            sendResponse({
+                status: `Timer ${request.timerId} action set`,
+                timer: timerObj
+            });
         });
         return true;
     } else if (request.action === "getTimers") {
@@ -289,12 +465,18 @@ function updateBadge() {
                     if (remaining >= 3600) {
                         const hours = Math.floor(remaining / 3600);
                         const minutes = Math.floor((remaining % 3600) / 60);
-                        badgeText = `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
+                        const h = hours.toString().padStart(2, "0");
+                        const m = minutes.toString().padStart(2, "0");
+                        // Use localized badge format (stays ≤4 chars: HH:MM)
+                        badgeText = chrome.i18n.getMessage("badgeHours", [h, m]) || `${h}:${m}`;
                     }
                     else if (remaining < 3600) {
                         const minutes = Math.floor(remaining / 60);
                         const seconds = remaining % 60;
-                        badgeText = `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+                        const m = minutes.toString().padStart(2, "0");
+                        const s = seconds.toString().padStart(2, "0");
+                        // Use localized badge format (stays ≤4 chars: MM:SS)
+                        badgeText = chrome.i18n.getMessage("badgeMinutes", [m, s]) || `${m}:${s}`;
                     }
                     else {
                         badgeText = `${remaining}s`;
@@ -331,6 +513,9 @@ function updateTimer(timerId, newDuration, callback) {
         timerObj.startTime = newStartTime;
         timerObj.targetTime = newTargetTime;
         timerObj.paused = false;
+        if (!timerObj.completionAction) {
+            timerObj.completionAction = COMPLETION_ACTION_CLOSE_TAB;
+        }
         if (timerObj.remaining) {
             delete timerObj.remaining;
         }
@@ -381,10 +566,13 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 
 // Export functions for testing.
 module.exports = {
+    parseSemver,
+    isVersionLessThan,
     startTimer,
     pauseTimer,
     resumeTimer,
     resetTimer,
     cancelTimer,
+    setTimerCompletionAction,
     updateBadge
 };

@@ -1,0 +1,360 @@
+{
+  "extensionName": {
+    "message": "Auto Tab Timer – Tab Countdown Timer & Auto Close Tabs",
+    "description": "Name of the extension"
+  },
+  "extensionDescription": {
+    "message": "Automatically close any tab after a set time using a simple tab countdown timer.",
+    "description": "Description of the extension"
+  },
+  "extensionTitle": {
+    "message": "Auto Tab Timer",
+    "description": "Title displayed in popup header"
+  },
+  "tabTimer": {
+    "message": "Timer",
+    "description": "Timer tab label"
+  },
+  "tabSettings": {
+    "message": "Settings",
+    "description": "Settings tab label"
+  },
+  "hoursLabel": {
+    "message": "Hours",
+    "description": "Hours input label"
+  },
+  "minutesLabel": {
+    "message": "Minutes",
+    "description": "Minutes input label"
+  },
+  "secondsLabel": {
+    "message": "Seconds",
+    "description": "Seconds input label"
+  },
+  "startTimerButton": {
+    "message": "Start Timer",
+    "description": "Start timer button text"
+  },
+  "completionActionLabel": {
+    "message": "Default action on completion",
+    "description": "Label for the default completion action setting in Settings"
+  },
+  "actionCloseTab": {
+    "message": "Close tab",
+    "description": "Completion action option to close the tab"
+  },
+  "actionNotifyOnly": {
+    "message": "Notify me only",
+    "description": "Completion action option to send notification only, ignores notification toggle"
+  },
+  "timerActionLabel": {
+    "message": "Action",
+    "description": "Label for timer card completion action selector"
+  },
+  "enableNotifications": {
+    "message": "Notify on action completion",
+    "description": "Toggle: show a notification when Close Tab action completes"
+  },
+  "statusLabel": {
+    "message": "Status:",
+    "description": "Status label in timer card"
+  },
+  "statusRunning": {
+    "message": "Running",
+    "description": "Timer status when running"
+  },
+  "statusPaused": {
+    "message": "Paused",
+    "description": "Timer status when paused"
+  },
+  "remainingLabel": {
+    "message": "Remaining:",
+    "description": "Remaining time label"
+  },
+  "pauseButton": {
+    "message": "Pause",
+    "description": "Pause button text"
+  },
+  "resumeButton": {
+    "message": "Resume",
+    "description": "Resume button text"
+  },
+  "resetButton": {
+    "message": "Reset",
+    "description": "Reset button text"
+  },
+  "cancelButton": {
+    "message": "Cancel",
+    "description": "Cancel button text"
+  },
+  "notificationTitle": {
+    "message": "Timer Finished",
+    "description": "Notification title when timer completes"
+  },
+  "notificationMessage": {
+    "message": "Timer on \"$tabTitle$\" completed.",
+    "description": "Notification message when timer completes",
+    "placeholders": {
+      "tabTitle": {
+        "content": "$1",
+        "example": "YouTube - Video Title"
+      }
+    }
+  },
+  "timerAltIcon": {
+    "message": "Timer Icon",
+    "description": "Alt text for timer icon"
+  },
+  "settingsAltIcon": {
+    "message": "Settings Icon",
+    "description": "Alt text for settings icon"
+  },
+  "tabAltIcon": {
+    "message": "Tab Icon",
+    "description": "Alt text for tab favicon"
+  },
+  "timersCount_one": {
+    "message": "$count$ timer active",
+    "description": "Singular form for timer count",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "timersCount_other": {
+    "message": "$count$ timers active",
+    "description": "Plural form for timer count",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "badgeHours": {
+    "message": "$h$:$m$",
+    "description": "Badge text format for hours and minutes (max 4 chars)",
+    "placeholders": {
+      "h": {
+        "content": "$1",
+        "example": "01"
+      },
+      "m": {
+        "content": "$2",
+        "example": "30"
+      }
+    }
+  },
+  "badgeMinutes": {
+    "message": "$m$:$s$",
+    "description": "Badge text format for minutes and seconds (max 4 chars)",
+    "placeholders": {
+      "m": {
+        "content": "$1",
+        "example": "05"
+      },
+      "s": {
+        "content": "$2",
+        "example": "30"
+      }
+    }
+  },
+  "timerInputError": {
+    "message": "Enter a time greater than 00:00:00.",
+    "description": "Validation message shown when timer input is zero or invalid"
+  },
+  "notifyOnlyHint": {
+    "message": "\"Notify me only\" always sends a notification when the timer ends. It ignores the toggle above and leaves the tab open.",
+    "description": "Hint shown in settings when default action is notify-only"
+  },
+  "onboardingInstallTitle": {
+    "message": "Welcome to Auto Tab Timer",
+    "description": "Heading shown on first install onboarding page"
+  },
+  "onboardingInstallSubtitle": {
+    "message": "Set timers on active tabs, then relax while Auto Tab Timer handles the cleanup.",
+    "description": "Subtitle shown on first install onboarding page"
+  },
+  "onboardingUpdateTitle": {
+    "message": "What's New in 1.3.0",
+    "description": "Heading shown on update page for version 1.3.0"
+  },
+  "onboardingUpdateSubtitle": {
+    "message": "Version 1.3.0 improves timer input handling, clarifies completion actions, and adds new onboarding/update pages.",
+    "description": "Subtitle shown on update page for version 1.3.0"
+  },
+  "whatsNew130Heading": {
+    "message": "Highlights in 1.3.0",
+    "description": "Section heading for version 1.3.0 highlights"
+  },
+  "whatsNew130Item1": {
+    "message": "Timer input handling was refined for a more predictable start experience.",
+    "description": "First 1.3.0 highlight"
+  },
+  "whatsNew130Item2": {
+    "message": "Starting a timer with 00:00:00 now shows a localized inline validation error.",
+    "description": "Second 1.3.0 highlight"
+  },
+  "whatsNew130Item3": {
+    "message": "\"Notify me only\" always sends a notification and does not close the tab, regardless of the notification toggle.",
+    "description": "Third 1.3.0 highlight"
+  },
+  "whatsNew130Item4": {
+    "message": "New install onboarding and one-time 1.3.0 update page are now live.",
+    "description": "Fourth 1.3.0 highlight"
+  },
+  "whatsNew130Item5": {
+    "message": "Hours/minutes/seconds inputs now support mouse-wheel adjustment after the field is focused.",
+    "description": "Fifth 1.3.0 highlight"
+  },
+  "promoSectionTitle": {
+    "message": "More extensions from this developer",
+    "description": "Heading for promoted extensions section"
+  },
+  "promoSectionSubtitle": {
+    "message": "Discover additional tools from the same developer.",
+    "description": "Subtitle for promoted extensions section"
+  },
+  "promoOpenChromeStore": {
+    "message": "Open in Chrome Web Store",
+    "description": "Link label to open promoted extension in Chrome Web Store"
+  },
+  "promoOpenEdgeStore": {
+    "message": "Open in Edge Add-ons",
+    "description": "Link label to open promoted extension in Edge Add-ons"
+  },
+  "promoDeveloperProfileLink": {
+    "message": "View all extensions",
+    "description": "Fallback link to developer profile"
+  },
+  "promoUnavailableFallback": {
+    "message": "Promotion cards are currently unavailable.",
+    "description": "Fallback text when promoted extensions config cannot be loaded"
+  },
+  "promoExt1Title": {
+    "message": "SortIt - Automatic Downloads Organizer",
+    "description": "Placeholder title for first promoted extension"
+  },
+  "promoExt1Description": {
+    "message": "Automatically sorts downloaded files into folders so your Downloads stay clean.",
+    "description": "Placeholder description for first promoted extension"
+  },
+  "installGuideHeading": {
+    "message": "Quick Start for First-Time Installers",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideIntro": {
+    "message": "Follow these steps to set up your first timer and understand key controls.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideStep1": {
+    "message": "Pin Auto Tab Timer to your toolbar so it is always one click away.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideStep2": {
+    "message": "Open the tab you want to manage, then open the extension popup.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideStep3": {
+    "message": "Enter hours, minutes, and seconds, then click Start Timer.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideStep4": {
+    "message": "Choose completion action: Close tab or Notify me only.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideStep5": {
+    "message": "Use Pause, Resume, Reset, or Cancel from the active timer card as needed.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideStep6": {
+    "message": "Open Settings to choose your default completion action and notification behavior.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideTipsHeading": {
+    "message": "Practical Tips",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideTip1": {
+    "message": "00:00:00 is invalid. The extension shows an inline error and prevents start.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideTip2": {
+    "message": "Use whole numbers for hours, minutes, and seconds when starting a timer.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideTip3": {
+    "message": "Notify me only always sends a notification and keeps the tab open.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuideTip4": {
+    "message": "Close tab action can send notifications based on your notification toggle.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "installGuidePrivacy": {
+    "message": "No account is required. Settings and timer state are stored in your browser extension storage.",
+    "description": "First-install onboarding quick-start content"
+  },
+  "updateGuideHeading": {
+    "message": "How to Use What's New in 1.3.0",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideIntro": {
+    "message": "Use this quick guide to apply the 1.3.0 changes in your normal timer workflow.",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideStep1": {
+    "message": "Enter your timer duration as usual, then start the timer.",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideStep2": {
+    "message": "If the total time is 00:00:00, you will now see an inline error. Enter a valid duration, then start again.",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideStep3": {
+    "message": "Set the completion action directly on each timer card, or set your default action in Settings.",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideStep4": {
+    "message": "Use Notify me only when you want a reminder but need the tab to stay open.",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideStep5": {
+    "message": "Use Close tab when you want the tab cleaned up automatically after countdown ends.",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideStep6": {
+    "message": "Manage running timers with Pause, Resume, Reset, and Cancel exactly as before.",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideTipsHeading": {
+    "message": "Update Tips",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideTip1": {
+    "message": "Notify me only always sends a notification and never closes the tab.",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideTip2": {
+    "message": "Close tab behavior still follows your notification toggle.",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideTip3": {
+    "message": "No data migration is required for 1.3.0.",
+    "description": "Update onboarding guide content"
+  },
+  "updateGuideTip4": {
+    "message": "If you test locales with ?locale=xx, the override affects onboarding pages only.",
+    "description": "Update onboarding guide content"
+  },
+  "settingsViewGettingStarted": {
+    "message": "Getting Started",
+    "description": "Settings page link to the first-time install onboarding page"
+  },
+  "settingsViewWhatsNew": {
+    "message": "What's New in 1.3.0",
+    "description": "Settings page link to the What's New update page"
+  }
+}
