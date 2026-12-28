@@ -59,6 +59,7 @@ You can also download the latest compiled version (ZIP file) from the release ta
 2. **Managing Settings:**
    - Switch to the **Settings** tab in the popup.
    - Toggle **Notify on action completion** to control notifications for timers that close tabs.
+   - Turn on **Warn me 1 minute before closing a tab** to get a separate warning for close-tab timers longer than one minute. This setting is off by default. Chrome may delay notifications when your device sleeps.
    - Choose a default completion action:
      - **Close tab**
      - **Notify me only** (always sends a notification and keeps the tab open)

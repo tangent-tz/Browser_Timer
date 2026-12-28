@@ -1,3 +1,4 @@
+const { act } = require("react");
 const { flushSync } = require("react-dom");
 const { createChromeMock } = require("../mocks/chrome");
 
@@ -128,6 +129,36 @@ describe("Popup - Start Timer behavior", () => {
         Object.defineProperty(wheelDown, "deltaY", { value: 120 });
         minutesInput.dispatchEvent(wheelDown);
         expect(minutesInput.value).toBe("60");
+    });
+});
+
+describe("Close warning setting", () => {
+    beforeEach(() => {
+        global.IS_REACT_ACT_ENVIRONMENT = true;
+    });
+
+    afterEach(() => {
+        delete global.IS_REACT_ACT_ENVIRONMENT;
+    });
+
+    test("starts off and saves independently of completion notifications", () => {
+        jest.clearAllMocks();
+        act(mountPopup);
+        const toggle = document.getElementById("warnBeforeCloseToggle");
+        expect(toggle.checked).toBe(false);
+        act(() => toggle.click());
+        expect(toggle.checked).toBe(true);
+        expect(chrome.storage.sync.set).toHaveBeenCalledWith({ warnBeforeClose: true });
+        expect(chrome.storage.sync.set).toHaveBeenCalledTimes(1);
+    });
+
+    test("loads the saved warning preference and lets users disable it", () => {
+        chrome.storage.sync.get.mockImplementationOnce((keys, cb) => cb({ warnBeforeClose: true }));
+        act(mountPopup);
+        const toggle = document.getElementById("warnBeforeCloseToggle");
+        expect(toggle.checked).toBe(true);
+        act(() => toggle.click());
+        expect(chrome.storage.sync.set).toHaveBeenCalledWith({ warnBeforeClose: false });
     });
 });
 
