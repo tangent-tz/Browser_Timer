@@ -51,6 +51,14 @@
     "message": "Ação",
     "description": "Label for timer card completion action selector"
   },
+  "warnBeforeClose": {
+    "message": "Avisar 1 minuto antes de fechar uma guia",
+    "description": "Setting for a warning one minute before a timer closes a tab"
+  },
+  "closingWarningTitle": {
+    "message": "A guia será fechada em até 1 minuto",
+    "description": "Advance warning title shown above the tab name"
+  },
   "enableNotifications": {
     "message": "Notificar ao concluir ação",
     "description": "Toggle: show a notification when Close Tab action completes"

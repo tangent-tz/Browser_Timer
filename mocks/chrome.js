@@ -25,7 +25,8 @@ function createAlarmsMock() {
 
 function createNotificationsMock() {
     return {
-        create: jest.fn()
+        create: jest.fn(),
+        clear: jest.fn()
     };
 }
 
@@ -83,6 +84,8 @@ function createI18nMock() {
         actionNotifyOnly: "Notify me only",
         timerActionLabel: "Action",
         enableNotifications: "Notify on action completion",
+        warnBeforeClose: "Warn me 1 minute before closing a tab",
+        closingWarningTitle: "Tab closing within 1 minute",
         statusLabel: "Status:",
         statusRunning: "Running",
         statusPaused: "Paused",

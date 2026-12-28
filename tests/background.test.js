@@ -64,6 +64,95 @@ describe("startTimer", () => {
     });
 });
 
+describe("one-minute close warnings", () => {
+    const alarm = { name: "warning:42", scheduledTime: 1_000_000 };
+    const timer = { timerId: "42", tabId: 123, tabTitle: "Meeting", completionAction: "closeTab", targetTime: 1_060_000 };
+
+    beforeEach(() => {
+        jest.clearAllMocks();
+        jest.spyOn(Date, "now").mockReturnValue(alarm.scheduledTime);
+    });
+
+    afterEach(() => jest.restoreAllMocks());
+
+    test("schedules a separate warning without changing the expiry alarm", () => {
+        startTimer("42", 123, "Meeting", 120, "", "closeTab");
+        expect(chrome.alarms.create).toHaveBeenCalledWith("42", { delayInMinutes: 2 });
+        expect(chrome.alarms.create).toHaveBeenCalledWith("warning:42", { when: Date.now() + 60_000 });
+    });
+
+    test.each([[30, "closeTab"], [60, "closeTab"], [120, "notifyOnly"]])(
+        "only schedules expiry for %i seconds with %s",
+        (seconds, action) => {
+            startTimer("42", 123, "Meeting", seconds, "", action);
+            expect(chrome.alarms.create).toHaveBeenCalledTimes(1);
+            expect(chrome.alarms.create).toHaveBeenCalledWith("42", { delayInMinutes: seconds / 60 });
+        }
+    );
+
+    test("warns first, then closes at expiry with completion notifications off", () => {
+        const settings = { warnBeforeClose: true, notificationsEnabled: false };
+        chrome.storage.sync.get
+            .mockImplementationOnce((key, cb) => cb(settings))
+            .mockImplementationOnce((key, cb) => cb(settings));
+        chrome.storage.local.get
+            .mockImplementationOnce((key, cb) => cb({ timer_42: timer }))
+            .mockImplementationOnce((key, cb) => cb({ timer_42: timer }));
+        alarmListener(alarm);
+        expect(chrome.notifications.create).toHaveBeenCalledWith("warning:42", expect.objectContaining({
+            title: "Tab closing within 1 minute",
+            message: "Meeting"
+        }));
+        expect(chrome.tabs.remove).not.toHaveBeenCalled();
+        expect(chrome.storage.local.remove).not.toHaveBeenCalled();
+        expect(chrome.alarms.create).not.toHaveBeenCalled();
+
+        Date.now.mockReturnValue(timer.targetTime);
+        alarmListener({ name: "42", scheduledTime: timer.targetTime });
+        expect(chrome.notifications.clear).toHaveBeenCalledWith("warning:42");
+        expect(chrome.notifications.create).toHaveBeenCalledTimes(1);
+        expect(chrome.tabs.remove).toHaveBeenCalledWith(123, expect.any(Function));
+        expect(chrome.storage.local.remove).toHaveBeenCalledWith("timer_42", expect.any(Function));
+    });
+
+    test("warnings are opt-in", () => {
+        alarmListener(alarm);
+        expect(chrome.storage.sync.get).toHaveBeenCalledWith("warnBeforeClose", expect.any(Function));
+        expect(chrome.storage.local.get).not.toHaveBeenCalled();
+        expect(chrome.notifications.create).not.toHaveBeenCalled();
+    });
+
+    test.each([
+        ["paused", { ...timer, paused: true }],
+        ["canceled", undefined],
+        ["notify only", { ...timer, completionAction: "notifyOnly" }],
+        ["rescheduled", { ...timer, targetTime: 1_080_000 }]
+    ])("ignores a queued warning when the timer is %s", (state, current) => {
+        chrome.storage.sync.get.mockImplementationOnce((key, cb) => cb({ warnBeforeClose: true }));
+        chrome.storage.local.get.mockImplementationOnce((key, cb) => cb({ timer_42: current }));
+        alarmListener(alarm);
+        expect(chrome.notifications.create).not.toHaveBeenCalled();
+        expect(chrome.tabs.remove).not.toHaveBeenCalled();
+    });
+
+    test("ignores a warning delivered after the deadline", () => {
+        Date.now.mockReturnValue(timer.targetTime + 1);
+        chrome.storage.sync.get.mockImplementationOnce((key, cb) => cb({ warnBeforeClose: true }));
+        chrome.storage.local.get.mockImplementationOnce((key, cb) => cb({ timer_42: timer }));
+        alarmListener(alarm);
+        expect(chrome.notifications.create).not.toHaveBeenCalled();
+        expect(chrome.tabs.remove).not.toHaveBeenCalled();
+    });
+
+    test("recalculates the warning after resuming", () => {
+        chrome.storage.local.get.mockImplementationOnce((key, cb) => cb({
+            timer_42: { ...timer, paused: true, remaining: 90 }
+        }));
+        resumeTimer("42");
+        expect(chrome.alarms.create).toHaveBeenCalledWith("warning:42", { when: Date.now() + 30_000 });
+    });
+});
+
 describe("onInstalled onboarding behavior", () => {
     beforeEach(() => {
         jest.clearAllMocks();
@@ -151,6 +240,7 @@ describe("pauseTimer", () => {
             expect(setCallArg[key].remaining).toBe(30);
             expect(setCallArg[key].startTime).toBeUndefined();
             expect(setCallArg[key].targetTime).toBeUndefined();
+            expect(chrome.alarms.clear).toHaveBeenCalledWith("warning:" + timerId);
             expect(chrome.alarms.clear).toHaveBeenCalledWith(timerId, expect.any(Function));
             done();
         });
@@ -259,6 +349,8 @@ describe("cancelTimer", () => {
     test("should remove timer from storage and clear associated alarm", (done) => {
         cancelTimer(timerId, () => {
             expect(chrome.storage.local.remove).toHaveBeenCalledWith(key, expect.any(Function));
+            expect(chrome.alarms.clear).toHaveBeenCalledWith("warning:" + timerId);
+            expect(chrome.notifications.clear).toHaveBeenCalledWith("warning:" + timerId);
             expect(chrome.alarms.clear).toHaveBeenCalledWith(timerId, expect.any(Function));
             done();
         });

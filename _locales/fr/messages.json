@@ -51,6 +51,14 @@
     "message": "Action",
     "description": "Label for timer card completion action selector"
   },
+  "warnBeforeClose": {
+    "message": "Me prévenir 1 minute avant la fermeture d’un onglet",
+    "description": "Setting for a warning one minute before a timer closes a tab"
+  },
+  "closingWarningTitle": {
+    "message": "L’onglet se fermera dans moins d’une minute",
+    "description": "Advance warning title shown above the tab name"
+  },
   "enableNotifications": {
     "message": "Envoyer une notification à la fin",
     "description": "Toggle: show a notification when action completes"

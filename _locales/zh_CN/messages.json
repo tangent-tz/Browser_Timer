@@ -51,6 +51,14 @@
     "message": "操作",
     "description": "Label for timer card completion action selector"
   },
+  "warnBeforeClose": {
+    "message": "在关闭标签页前 1 分钟提醒我",
+    "description": "Setting for a warning one minute before a timer closes a tab"
+  },
+  "closingWarningTitle": {
+    "message": "标签页将在 1 分钟内关闭",
+    "description": "Advance warning title shown above the tab name"
+  },
   "enableNotifications": {
     "message": "操作完成时发送通知",
     "description": "Toggle: show a notification when Close Tab action completes"

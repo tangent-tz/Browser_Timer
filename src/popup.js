@@ -167,10 +167,25 @@ function TimerCard(props) {
     );
 }
 
+function SettingsToggle({ id, label, checked, onChange }) {
+    return h(
+        "div",
+        { className: "settings-item settings-action-row" },
+        h("label", { htmlFor: id, className: "settings-toggle-label" }, getLocalizedMessage(label)),
+        h(
+            "label",
+            { className: "toggle-switch" },
+            h("input", { type: "checkbox", id, checked, onChange }),
+            h("span", { className: "toggle-slider" })
+        )
+    );
+}
+
 function PopupApp() {
     const [activeTab, setActiveTab] = useState("timer");
     const [timers, setTimers] = useState([]);
     const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+    const [warnBeforeClose, setWarnBeforeClose] = useState(false);
     const [startCompletionAction, setStartCompletionAction] = useState(COMPLETION_ACTION_CLOSE_TAB);
     const [inputError, setInputError] = useState("");
 
@@ -184,8 +199,9 @@ function PopupApp() {
     };
 
     useEffect(() => {
-        chrome.storage.sync.get(["notificationsEnabled", "defaultCompletionAction"], (data) => {
+        chrome.storage.sync.get(["notificationsEnabled", "warnBeforeClose", "defaultCompletionAction"], (data) => {
             setNotificationsEnabled(data.notificationsEnabled !== false);
+            setWarnBeforeClose(data.warnBeforeClose === true);
             if (data.defaultCompletionAction) {
                 setStartCompletionAction(data.defaultCompletionAction);
             }
@@ -296,6 +312,12 @@ function PopupApp() {
         const enabled = event.target.checked;
         setNotificationsEnabled(enabled);
         chrome.storage.sync.set({ notificationsEnabled: enabled });
+    };
+
+    const onWarningChange = (event) => {
+        const enabled = event.target.checked;
+        setWarnBeforeClose(enabled);
+        chrome.storage.sync.set({ warnBeforeClose: enabled });
     };
 
     const onDefaultActionChange = (event) => {
@@ -424,22 +446,18 @@ function PopupApp() {
                 id: "settingsSection",
                 className: `tab-content${activeTab === "settings" ? " active" : ""}`
             },
-            h(
-                "div",
-                { className: "settings-item settings-action-row" },
-                h("span", { className: "settings-toggle-label" }, getLocalizedMessage("enableNotifications")),
-                h(
-                    "label",
-                    { className: "toggle-switch" },
-                    h("input", {
-                        type: "checkbox",
-                        id: "notificationsToggle",
-                        checked: notificationsEnabled,
-                        onChange: onNotificationsChange
-                    }),
-                    h("span", { className: "toggle-slider" })
-                )
-            ),
+            h(SettingsToggle, {
+                id: "warnBeforeCloseToggle",
+                label: "warnBeforeClose",
+                checked: warnBeforeClose,
+                onChange: onWarningChange
+            }),
+            h(SettingsToggle, {
+                id: "notificationsToggle",
+                label: "enableNotifications",
+                checked: notificationsEnabled,
+                onChange: onNotificationsChange
+            }),
             h(
                 "div",
                 { className: "settings-item settings-action-row" },

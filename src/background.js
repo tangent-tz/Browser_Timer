@@ -4,6 +4,8 @@ function getTimerKey(timerId) {
 
 const COMPLETION_ACTION_CLOSE_TAB = "closeTab";
 const COMPLETION_ACTION_NOTIFY_ONLY = "notifyOnly";
+const WARNING_PREFIX = "warning:";
+const WARNING_LEAD_MS = 60_000;
 const WHATS_NEW_VERSION = "1.3.0";
 const ONBOARDING_PAGE_PATH = "onboarding.html";
 
@@ -89,6 +91,45 @@ function createNotification(title, message) {
     });
 }
 
+function clearWarning(timerId) {
+    const name = WARNING_PREFIX + timerId;
+    chrome.alarms.clear(name);
+    chrome.notifications.clear(name);
+}
+
+function scheduleWarning(timer) {
+    const when = timer.targetTime - WARNING_LEAD_MS;
+    if (timer.paused || timer.completionAction !== COMPLETION_ACTION_CLOSE_TAB || when <= Date.now()) {
+        clearWarning(timer.timerId);
+        return;
+    }
+    const name = WARNING_PREFIX + timer.timerId;
+    chrome.notifications.clear(name);
+    // Chrome replaces the previous alarm with the same name on reset or edit.
+    chrome.alarms.create(name, { when });
+}
+
+function handleWarning(alarm) {
+    const timerId = alarm.name.slice(WARNING_PREFIX.length);
+    const key = getTimerKey(timerId);
+    // Read the preference at delivery so changes also apply to running timers.
+    chrome.storage.sync.get("warnBeforeClose", ({ warnBeforeClose }) => {
+        if (!warnBeforeClose) return;
+        chrome.storage.local.get(key, (items) => {
+            const timer = items[key];
+            if (!timer || timer.paused || timer.completionAction !== COMPLETION_ACTION_CLOSE_TAB) return;
+            if (timer.targetTime !== alarm.scheduledTime + WARNING_LEAD_MS || timer.targetTime <= Date.now()) return;
+
+            chrome.notifications.create(alarm.name, {
+                type: "basic",
+                iconUrl: "icons/icon48.png",
+                title: chrome.i18n.getMessage("closingWarningTitle"),
+                message: timer.tabTitle
+            });
+        });
+    });
+}
+
 function startTimer(timerId, tabId, tabTitle, duration, tabFavicon, completionAction) {
     const startTime = Date.now();
     const targetTime = startTime + duration * 1000;
@@ -112,6 +153,7 @@ function startTimer(timerId, tabId, tabTitle, duration, tabFavicon, completionAc
         console.log("Timer started and saved:", timerObj);
     });
     chrome.alarms.create(timerId, { delayInMinutes: duration / 60 });
+    scheduleWarning(timerObj);
     console.log(`Alarm scheduled for timer ${timerId} in ${duration} seconds`);
 }
 
@@ -136,6 +178,7 @@ function pauseTimer(timerId, callback) {
         // Remove targetTime and startTime since it’s paused.
         delete timerObj.startTime;
         delete timerObj.targetTime;
+        clearWarning(timerId);
         chrome.storage.local.set({ [key]: timerObj }, () => {
             chrome.alarms.clear(timerId, () => {
                 console.log(`Timer ${timerId} paused with ${remaining} seconds remaining`);
@@ -169,6 +212,7 @@ function resumeTimer(timerId, callback) {
         delete timerObj.remaining;
         chrome.storage.local.set({ [key]: timerObj }, () => {
             chrome.alarms.create(timerId, { delayInMinutes: remaining / 60 });
+            scheduleWarning(timerObj);
             console.log(`Timer ${timerId} resumed with ${remaining} seconds remaining`);
             if (callback) callback();
         });
@@ -194,6 +238,7 @@ function resetTimer(timerId, callback) {
         delete timerObj.remaining;
         chrome.storage.local.set({ [key]: timerObj }, () => {
             chrome.alarms.create(timerId, { delayInMinutes: duration / 60 });
+            scheduleWarning(timerObj);
             console.log(`Timer ${timerId} reset to ${duration} seconds`);
             if (callback) callback();
         });
@@ -203,6 +248,7 @@ function resetTimer(timerId, callback) {
 // Cancel a timer: clear its alarm and remove its stored state.
 function cancelTimer(timerId, callback) {
     const key = getTimerKey(timerId);
+    clearWarning(timerId);
     chrome.alarms.clear(timerId, () => {
         chrome.storage.local.remove(key, () => {
             console.log(`Timer ${timerId} canceled and removed`);
@@ -225,6 +271,7 @@ function setTimerCompletionAction(timerId, completionAction, callback) {
 
         const persistAction = () => {
             chrome.storage.local.set({ [key]: timerObj }, () => {
+                scheduleWarning(timerObj);
                 if (callback) callback(null, timerObj);
             });
         };
@@ -281,6 +328,10 @@ chrome.runtime.onInstalled.addListener((details) => {
 
 // When an alarm fires, check the timer state and either expire or reschedule.
 chrome.alarms.onAlarm.addListener((alarm) => {
+    if (alarm.name.startsWith(WARNING_PREFIX)) {
+        handleWarning(alarm);
+        return;
+    }
     const timerId = alarm.name;
     const key = getTimerKey(timerId);
     console.log(`Alarm fired for timer ${timerId}`);
@@ -297,6 +348,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
         const remaining = Math.floor((timerObj.targetTime - Date.now()) / 1000);
         console.log(`Timer ${timerId}: remaining ${remaining} seconds`);
         if (remaining <= 0) {
+            clearWarning(timerId);
             const completionAction = normalizeCompletionAction(timerObj.completionAction);
             // Get localized notification strings
             const notifTitle = chrome.i18n.getMessage("notificationTitle");
@@ -427,11 +479,7 @@ chrome.tabs.onRemoved.addListener((tabId, removeInfo) => {
             if (key.startsWith("timer_")) {
                 const timerObj = items[key];
                 if (timerObj.tabId === tabId) {
-                    chrome.alarms.clear(timerObj.timerId, () => {
-                        chrome.storage.local.remove(key, () => {
-                            console.log(`Timer ${timerObj.timerId} cleared due to manual closure of tab ${tabId}`);
-                        });
-                    });
+                    cancelTimer(timerObj.timerId);
                 }
             }
         }
@@ -523,6 +571,7 @@ function updateTimer(timerId, newDuration, callback) {
         chrome.alarms.clear(timerId, () => {
             chrome.storage.local.set({ [key]: timerObj }, () => {
                 chrome.alarms.create(timerId, { delayInMinutes: newDuration / 60 });
+                scheduleWarning(timerObj);
                 console.log(`Timer ${timerId} updated to new duration: ${newDuration} seconds`);
                 if (callback) callback(null, timerObj);
             });
@@ -537,9 +586,7 @@ chrome.runtime.onStartup.addListener(() => {
                 if (key.startsWith("timer_")) {
                     const timer = items[key];
                     if (!openTabIds.includes(timer.tabId)) {
-                        chrome.storage.local.remove(key, () => {
-                            console.log(`Removed stale timer for tab ${timer.tabId}`);
-                        });
+                        cancelTimer(timer.timerId);
                     }
                 }
             });

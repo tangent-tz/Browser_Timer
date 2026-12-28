@@ -51,6 +51,14 @@
     "message": "動作",
     "description": "Label for timer card completion action selector"
   },
+  "warnBeforeClose": {
+    "message": "タブを閉じる1分前に通知する",
+    "description": "Setting for a warning one minute before a timer closes a tab"
+  },
+  "closingWarningTitle": {
+    "message": "まもなくタブが閉じます（残り1分以内）",
+    "description": "Advance warning title shown above the tab name"
+  },
   "enableNotifications": {
     "message": "アクション完了時に通知",
     "description": "Toggle: show a notification when Close Tab action completes"
