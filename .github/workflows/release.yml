@@ -1,0 +1,86 @@
+name: Chrome Web Store release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  pull_request:
+    branches: [development, production]
+    paths:
+      - '.github/workflows/release.yml'
+      - 'scripts/publish-chrome.js'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm test -- --runInBand
+      - run: npm run build
+      - name: Check versions and package the contents of dist
+        run: |
+          version=$(jq -er '.version' dist/manifest.json)
+          test "$version" = "$(jq -er '.version' package.json)"
+          test "$version" = "$(jq -er '.version' public/manifest.json)"
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            test "$GITHUB_REF_NAME" = "v$version"
+          fi
+          cd dist
+          zip -qr ../auto-tab-timer.zip .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chrome-extension
+          path: auto-tab-timer.zip
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    if: github.event_name == 'push' && github.event.created && !github.event.deleted
+    concurrency: chrome-store-publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: Require the tag to point to the current production commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          production=$(gh api "repos/$GITHUB_REPOSITORY/commits/production" --jq .sha)
+          test "$GITHUB_SHA" = "$production"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: chrome-extension
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        id: auth
+        with:
+          workload_identity_provider: projects/288228968544/locations/global/workloadIdentityPools/github-browser-timer/providers/github
+          service_account: webstore-publisher@tangent-tz-chrome-extensions.iam.gserviceaccount.com
+          create_credentials_file: false
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+      - name: Submit to the Chrome Web Store for review
+        env:
+          STORE_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: node scripts/publish-chrome.js
+      - name: Create GitHub release with the submitted ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" auto-tab-timer.zip --verify-tag --generate-notes
