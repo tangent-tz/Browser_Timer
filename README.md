@@ -24,6 +24,14 @@ Perfect for falling asleep while watching youtube videos ([T90 Official](https:/
 
 You can also download the latest compiled version (ZIP file) from the release tag on the [Releases](https://github.com/tangent-tz/Browser_Timer/tags) page.
 
+## Chrome Web Store releases
+
+Use **Actions → Chrome Web Store release → Run workflow** to test and build a ZIP without publishing. Download the `chrome-extension` artifact and extract `auto-tab-timer.zip`.
+
+To release a new version, update `public/manifest.json` and `package.json` to the same higher version and refresh `package-lock.json` with `npm install --package-lock-only`. Merge the tested changes into `production`. The repository owner can then push a new `vX.Y.Z` tag at the current production commit. This starts a **live submission**.
+
+The workflow checks the tag and versions, runs tests, and packages the contents of `dist/`. It uses Google Workload Identity Federation to submit the ZIP for review, then attaches that ZIP to a GitHub release. Chrome publishes the update after approval. Check the Developer Dashboard for review status. If submission succeeds but GitHub release creation fails, attach the saved artifact to the existing tag manually to avoid resubmitting.
+
 ## Installation
 
 ### Loading the Extension Manually
